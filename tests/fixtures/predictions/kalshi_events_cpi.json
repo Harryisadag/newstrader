@@ -1,0 +1,60 @@
+{
+ "cursor": "CgYIqPy32wYSC0tYQ1BJLTI3SkFO",
+ "events": [
+  {
+   "category": "Economics",
+   "collateral_return_type": "DIRECNET",
+   "event_ticker": "KXCPI-26NOV",
+   "exchange_index": 0,
+   "last_updated_ts": "2026-12-02T20:38:40.269522Z",
+   "mutually_exclusive": false,
+   "series_ticker": "KXCPI",
+   "settlement_sources": [
+    {
+     "name": "Bureau of Labor Statistics",
+     "url": "https://www.bls.gov/cpi/"
+    }
+   ],
+   "strike_period": "",
+   "sub_title": "In Nov 2026",
+   "title": "CPI in November"
+  },
+  {
+   "category": "Economics",
+   "collateral_return_type": "DIRECNET",
+   "event_ticker": "KXCPI-26DEC",
+   "exchange_index": 0,
+   "last_updated_ts": "2026-12-07T16:37:42.401083Z",
+   "mutually_exclusive": false,
+   "series_ticker": "KXCPI",
+   "settlement_sources": [
+    {
+     "name": "Bureau of Labor Statistics",
+     "url": "https://www.bls.gov/cpi/"
+    }
+   ],
+   "strike_period": "",
+   "sub_title": "In Dec 2026",
+   "title": "CPI in December"
+  },
+  {
+   "category": "Economics",
+   "collateral_return_type": "DIRECNET",
+   "event_ticker": "KXCPI-27JAN",
+   "exchange_index": 0,
+   "last_updated_ts": "2026-12-07T17:22:34.403096Z",
+   "mutually_exclusive": false,
+   "series_ticker": "KXCPI",
+   "settlement_sources": [
+    {
+     "name": "Bureau of Labor Statistics",
+     "url": "https://www.bls.gov/cpi/"
+    }
+   ],
+   "strike_period": "",
+   "sub_title": "In Jan 2027",
+   "title": "CPI in January"
+  }
+ ],
+ "milestones": []
+}

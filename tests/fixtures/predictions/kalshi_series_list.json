@@ -1,0 +1,178 @@
+{
+ "_note": "Real Kalshi answer (Dec 2026), cut at 5,000 characters when it was saved: the last, incomplete item was dropped.",
+ "series": [
+  {
+   "additional_prohibitions": [
+    "Persons who are employed by any of the Source Agencies are not permitted to trade on the Contract.",
+    "Persons who hold any material, non-public information on the Underlying are not permitted to trade on the Contract."
+   ],
+   "categories": [
+    "Economics"
+   ],
+   "category": "Economics",
+   "contract_terms_url": "https://assets.kalshi.com/contract_terms/ECONSTATE.pdf",
+   "contract_url": "https://assets.kalshi.com/regulatory/product-certifications/ECONSTATE.pdf",
+   "exchange_index": 0,
+   "fee_multiplier": 1,
+   "fee_type": "quadratic",
+   "frequency": "one_off",
+   "last_updated_ts": "2026-12-02T16:50:23.919223Z",
+   "settlement_sources": [
+    {
+     "name": "Federal Reserve Bank of New York",
+     "url": "https://www.newyorkfed.org/markets/reference-rates/sofr"
+    }
+   ],
+   "tags": [
+    "Jobs & Economy"
+   ],
+   "ticker": "KXMANOFFVAC",
+   "title": "Manhattan office vacancy rate"
+  },
+  {
+   "additional_prohibitions": [
+    "Persons who are employed by any of the Source Agencies are not permitted to trade on the Contract.",
+    "Persons who hold any material, non-public information on the Underlying are not permitted to trade on the Contract."
+   ],
+   "categories": [
+    "Economics"
+   ],
+   "category": "Economics",
+   "contract_terms_url": "https://assets.kalshi.com/contract_terms/AKSALMON.pdf",
+   "contract_url": "https://assets.kalshi.com/regulatory/product-certifications/AKSALMON.pdf",
+   "exchange_index": 0,
+   "fee_multiplier": 1,
+   "fee_type": "quadratic",
+   "frequency": "one_off",
+   "last_updated_ts": "2026-12-04T03:10:47.766819Z",
+   "settlement_sources": [
+    {
+     "name": "Alaska Department of Fish and Game",
+     "url": "https://www.adfg.alaska.gov/"
+    }
+   ],
+   "tags": null,
+   "ticker": "KXAKSALMON",
+   "title": "Alaska salmon harvest"
+  },
+  {
+   "additional_prohibitions": [
+    "Persons who are employed by any of the Source Agencies are not permitted to trade on the Contract.",
+    "Persons who hold any material, non-public information on the Underlying are not permitted to trade on the Contract."
+   ],
+   "categories": [
+    "Economics"
+   ],
+   "category": "Economics",
+   "contract_terms_url": "https://assets.kalshi.com/contract_terms/ECONSTATPERIOD.pdf",
+   "contract_url": "https://assets.kalshi.com/regulatory/product-certifications/ECONSTATPERIOD.pdf",
+   "exchange_index": 0,
+   "fee_multiplier": 1,
+   "fee_type": "quadratic",
+   "frequency": "one_off",
+   "last_updated_ts": "2026-10-15T08:02:28.792359Z",
+   "settlement_sources": [
+    {
+     "name": "Bureau of Labor Statistics- Consumer Price Index",
+     "url": "https://www.bls.gov/news.release/cpi.nr0.htm"
+    }
+   ],
+   "tags": null,
+   "ticker": "KXJUSTATEST",
+   "title": "Just a test"
+  },
+  {
+   "additional_prohibitions": [
+    "Persons who are employed by any of the Source Agencies are not permitted to trade on the Contract.",
+    "Persons who hold any material, non-public information on the Underlying are not permitted to trade on the Contract."
+   ],
+   "categories": [
+    "Economics",
+    "Commodities"
+   ],
+   "category": "Economics",
+   "contract_terms_url": "https://assets.kalshi.com/contract_terms/AAAGAS.pdf",
+   "contract_url": "https://assets.kalshi.com/regulatory/product-certifications/AAAGAS.pdf",
+   "exchange_index": 0,
+   "fee_multiplier": 1,
+   "fee_type": "quadratic",
+   "frequency": "daily",
+   "last_updated_ts": "2026-11-06T16:17:43.707264Z",
+   "settlement_sources": [
+    {
+     "name": "AAA",
+     "url": "https://gasprices.aaa.com/?state=AK"
+    }
+   ],
+   "tags": [
+    "Oil and energy",
+    "Econ Daily"
+   ],
+   "ticker": "KXAAAGASDAK",
+   "title": "Alaska gas price"
+  },
+  {
+   "additional_prohibitions": [
+    "Persons who are employed by any of the Source Agencies are not permitted to trade on the Contract.",
+    "Persons who hold any material, non-public information on the Underlying are not permitted to trade on the Contract."
+   ],
+   "categories": [
+    "Economics"
+   ],
+   "category": "Economics",
+   "contract_terms_url": "https://assets.kalshi.com/contract_terms/ECONSTAT.pdf",
+   "contract_url": "https://assets.kalshi.com/regulatory/product-certifications/ECONSTAT.pdf",
+   "exchange_index": 0,
+   "fee_multiplier": 1,
+   "fee_type": "quadratic",
+   "frequency": "monthly",
+   "last_updated_ts": "2026-12-08T19:54:56.544628Z",
+   "settlement_sources": [
+    {
+     "name": "Bureau of Labor Statistics- Employment Situation",
+     "url": "https://www.bls.gov/news.release/empsit.nr0.htm"
+    },
+    {
+     "name": "Bureau of Labor Statistics- Consumer Price Index",
+     "url": "https://www.bls.gov/news.release/cpi.nr0.htm"
+    }
+   ],
+   "tags": [
+    "Inflation"
+   ],
+   "ticker": "KXECONSTATCORECPIYOY",
+   "title": "year over year core inflation"
+  },
+  {
+   "additional_prohibitions": [
+    "Persons who are employed by any of the Source Agencies are not permitted to trade on the Contract.",
+    "Persons who hold any material, non-public information on the Underlying are not permitted to trade on the Contract."
+   ],
+   "categories": [
+    "Economics",
+    "Companies",
+    "Financials"
+   ],
+   "category": "Economics",
+   "contract_terms_url": "https://assets.kalshi.com/contract_terms/ECONITEMPRICES.pdf",
+   "contract_url": "https://assets.kalshi.com/regulatory/product-certifications/ECONITEMPRICES.pdf",
+   "exchange_index": 0,
+   "fee_multiplier": 1,
+   "fee_type": "quadratic",
+   "frequency": "annual",
+   "last_updated_ts": "2026-12-04T20:24:35.79024Z",
+   "settlement_sources": [
+    {
+     "name": "Toyota",
+     "url": "https://www.toyota.com/sienna/"
+    }
+   ],
+   "tags": [
+    "Inflation",
+    "Company news"
+   ],
+   "ticker": "KXSIENNAMSRP",
+   "title": "Toyota Sienna starting MSRP"
+  }
+ ]
+}

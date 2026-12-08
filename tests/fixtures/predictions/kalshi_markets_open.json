@@ -1,0 +1,138 @@
+{
+ "_note": "Real Kalshi answer (Dec 2026), cut at 5,000 characters when it was saved: the last, incomplete item was dropped.",
+ "cursor": "CgsIuqXi2AYQqLq3bBIyS1hNVkVDUk9TU0NBVEVHT1JZLVMyMDI2M1dUV1ZZSVE0WTU2RUFLSi1VWDRaTU5ZNVI",
+ "markets": [
+  {
+   "allowed_leg_misses": 0,
+   "can_close_early": true,
+   "close_time": "2026-12-11T02:30:00Z",
+   "created_time": "2026-12-08T23:28:58.233012Z",
+   "custom_strike": {
+    "Associated Events": "KXNCAAMBGAME-26DEC08ALSTTCU,KXNCAAMBGAME-26DEC08BRYUK,KXNCAAMBGAME-26DEC08COOKUVA,KXNCAAMBGAME-26DEC08HOUALA,KXNCAAMBGAME-26DEC08ILLMINN,KXNCAAMBGAME-26DEC08LIUND,KXNCAAMBGAME-26DEC08MVSUCONN,KXNCAAMBGAME-26DEC08NEBPSU,KXNCAAMBGAME-26DEC08NEOMTTU,KXNCAAMBGAME-26DEC08UGADUKE,KXNCAAMBGAME-26DEC08USCUSD,KXNCAAMBGAME-26DEC08UTSASMU,KXNCAAMBGAME-26DEC08WAGSJU",
+    "Associated Market Sides": "yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes,yes",
+    "Associated Markets": "KXNCAAMBGAME-26DEC08ALSTTCU-TCU,KXNCAAMBGAME-26DEC08BRYUK-UK,KXNCAAMBGAME-26DEC08COOKUVA-UVA,KXNCAAMBGAME-26DEC08HOUALA-HOU,KXNCAAMBGAME-26DEC08ILLMINN-ILL,KXNCAAMBGAME-26DEC08LIUND-ND,KXNCAAMBGAME-26DEC08MVSUCONN-CONN,KXNCAAMBGAME-26DEC08NEBPSU-NEB,KXNCAAMBGAME-26DEC08NEOMTTU-TTU,KXNCAAMBGAME-26DEC08UGADUKE-DUKE,KXNCAAMBGAME-26DEC08USCUSD-USC,KXNCAAMBGAME-26DEC08UTSASMU-SMU,KXNCAAMBGAME-26DEC08WAGSJU-SJU",
+    "Multivariate Event Ticker": "KXMVECROSSCATEGORY-S2026W54Y5TJX57EIWYAA"
+   },
+   "event_ticker": "KXMVECROSSCATEGORY-S2026W54Y5TJX57EIWYAA",
+   "exchange_index": 1,
+   "expected_expiration_time": "2026-12-09T08:30:00Z",
+   "expiration_value": "",
+   "is_provisional": true,
+   "last_price_dollars": "0.0000",
+   "latest_expiration_time": "2026-12-11T02:30:00Z",
+   "market_type": "binary",
+   "mve_collection_ticker": "KXMVECROSSCATEGORY-R",
+   "mve_selected_legs": [
+    {
+     "event_ticker": "KXNCAAMBGAME-26DEC08ALSTTCU",
+     "market_ticker": "KXNCAAMBGAME-26DEC08ALSTTCU-TCU",
+     "side": "yes"
+    },
+    {
+     "event_ticker": "KXNCAAMBGAME-26DEC08BRYUK",
+     "market_ticker": "KXNCAAMBGAME-26DEC08BRYUK-UK",
+     "side": "yes"
+    },
+    {
+     "event_ticker": "KXNCAAMBGAME-26DEC08COOKUVA",
+     "market_ticker": "KXNCAAMBGAME-26DEC08COOKUVA-UVA",
+     "side": "yes"
+    },
+    {
+     "event_ticker": "KXNCAAMBGAME-26DEC08HOUALA",
+     "market_ticker": "KXNCAAMBGAME-26DEC08HOUALA-HOU",
+     "side": "yes"
+    },
+    {
+     "event_ticker": "KXNCAAMBGAME-26DEC08ILLMINN",
+     "market_ticker": "KXNCAAMBGAME-26DEC08ILLMINN-ILL",
+     "side": "yes"
+    },
+    {
+     "event_ticker": "KXNCAAMBGAME-26DEC08LIUND",
+     "market_ticker": "KXNCAAMBGAME-26DEC08LIUND-ND",
+     "side": "yes"
+    },
+    {
+     "event_ticker": "KXNCAAMBGAME-26DEC08MVSUCONN",
+     "market_ticker": "KXNCAAMBGAME-26DEC08MVSUCONN-CONN",
+     "side": "yes"
+    },
+    {
+     "event_ticker": "KXNCAAMBGAME-26DEC08NEBPSU",
+     "market_ticker": "KXNCAAMBGAME-26DEC08NEBPSU-NEB",
+     "side": "yes"
+    },
+    {
+     "event_ticker": "KXNCAAMBGAME-26DEC08NEOMTTU",
+     "market_ticker": "KXNCAAMBGAME-26DEC08NEOMTTU-TTU",
+     "side": "yes"
+    },
+    {
+     "event_ticker": "KXNCAAMBGAME-26DEC08UGADUKE",
+     "market_ticker": "KXNCAAMBGAME-26DEC08UGADUKE-DUKE",
+     "side": "yes"
+    },
+    {
+     "event_ticker": "KXNCAAMBGAME-26DEC08USCUSD",
+     "market_ticker": "KXNCAAMBGAME-26DEC08USCUSD-USC",
+     "side": "yes"
+    },
+    {
+     "event_ticker": "KXNCAAMBGAME-26DEC08UTSASMU",
+     "market_ticker": "KXNCAAMBGAME-26DEC08UTSASMU-SMU",
+     "side": "yes"
+    },
+    {
+     "event_ticker": "KXNCAAMBGAME-26DEC08WAGSJU",
+     "market_ticker": "KXNCAAMBGAME-26DEC08WAGSJU-SJU",
+     "side": "yes"
+    }
+   ],
+   "no_ask_dollars": "1.0000",
+   "no_bid_dollars": "1.0000",
+   "no_sub_title": "yes TCU,yes Kentucky,yes Virginia,yes Houston,yes Illinois,yes Notre Dame,yes UConn,yes Nebraska,yes Texas Tech,yes Duke,yes USC,yes SMU,yes St. John's",
+   "notional_value_dollars": "1.0000",
+   "open_interest_fp": "0.00",
+   "open_time": "2026-12-08T23:28:58Z",
+   "previous_price_dollars": "0.0000",
+   "previous_yes_ask_dollars": "0.0000",
+   "previous_yes_bid_dollars": "0.0000",
+   "price_level_structure": "center_deci_edge_centi_cent",
+   "price_ranges": [
+    {
+     "end": "0.0100",
+     "start": "0.0000",
+     "step": "0.0001"
+    },
+    {
+     "end": "0.9900",
+     "start": "0.0100",
+     "step": "0.0010"
+    },
+    {
+     "end": "1.0000",
+     "start": "0.9900",
+     "step": "0.0001"
+    }
+   ],
+   "result": "",
+   "rules_primary": "",
+   "rules_secondary": "Kalshi is not affiliated, associated, authorized, endorsed by, or in any way officially connected with the Governing League. All trademarks, logos, and brand names are the property of their respective owners.",
+   "settlement_bounds_type": "default",
+   "settlement_timer_seconds": 5,
+   "status": "active",
+   "strike_type": "custom",
+   "ticker": "KXMVECROSSCATEGORY-S2026W54Y5TJX57EIWYAA-KB6GGASGG",
+   "title": "yes TCU,yes Kentucky,yes Virginia,yes Houston,yes Illinois,yes Notre Dame,yes UConn,yes Nebraska,yes Texas Tech,yes Duke,yes USC,yes SMU,yes St. John's",
+   "updated_time": "2026-12-08T23:28:59.299873Z",
+   "volume_24h_fp": "0.00",
+   "volume_fp": "0.00",
+   "yes_ask_dollars": "0.0000",
+   "yes_ask_size_fp": "0.00",
+   "yes_bid_dollars": "0.0000",
+   "yes_bid_size_fp": "0.00",
+   "yes_sub_title": "yes TCU,yes Kentucky,yes Virginia,yes Houston,yes Illinois,yes Notre Dame,yes UConn,yes Nebraska,yes Texas Tech,yes Duke,yes USC,yes SMU,yes St. John's"
+  }
+ ]
+}

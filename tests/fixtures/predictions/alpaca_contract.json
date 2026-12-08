@@ -1,0 +1,24 @@
+{
+ "_note": "The sample contract from Alpaca's prediction-markets docs (Dec 2026). The list endpoint's wrapper key isn't documented.",
+ "can_close_early": true,
+ "categories": [
+  "Sports"
+ ],
+ "close_ts": "2026-12-03T01:15:00Z",
+ "contract_type": "binary",
+ "currency": "USD",
+ "event_symbol": "KXNFL4QSPREAD-26NOV30CARTB",
+ "exchange": "kalshi",
+ "exchange_status": "active",
+ "expected_resolution_ts": "2026-12-01T04:15:00Z",
+ "open_ts": "2026-11-26T01:40:00Z",
+ "result": "",
+ "rules_primary": "If Carolina wins by more than 10.5 points in the 4th Quarter   (excluding overtime)  of the Carolina vs Tampa Bay Pro Football game originally scheduled for Nov 30, 2026, then the market resolves to Yes.",
+ "rules_secondary": "Only points scored during the 4th Quarter (excluding overtime)  of play count towards this market.\n\nKalshi is not affiliated, associated, authorized, endorsed by, or in any way officially connected with the Governing League. All trademarks, logos, and brand names are the property of their respective owners.",
+ "status": "active",
+ "subtitle": "Carolina wins by over 10.5 points",
+ "symbol": "KXNFL4QSPREAD-26NOV30CARTB-CAR11",
+ "tags": [],
+ "title": "Carolina wins by over 10.5 points",
+ "updated_at": "2026-11-26T01:22:41.997406Z"
+}

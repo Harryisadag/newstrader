@@ -655,7 +655,7 @@ def test_settings_defaults_and_validation(ctx):
         (False, 0.1, 10, 0.0005, 1, 5)
     assert (s.stop_loss_pct, s.trail_start_pct, s.trail_pct, s.time_stop_hours, s.poll_seconds) == (8, 15, 10, 4, 60)
     assert (s.max_chase_pct, s.max_price_impact_pct, s.max_evidence_age_seconds, s.min_liquidity_usd) == (15, 3, 10, 8000)
-    assert AppSettings().schema_version == 7
+    assert AppSettings().schema_version == 8
     ctx.config.update({"solana": {"rpc_url": "https://rpc.example.com/?api-key=abc"}})
     assert ctx.config.settings.solana.rpc_url.startswith("https://")
     for bad in ({"rpc_url": "http://rpc.example.com"}, {"min_age_minutes": 200}, {"min_fdv_usd": 1e7},
@@ -675,7 +675,7 @@ def test_old_config_gets_the_desk_switched_off(tmp_path):
     assert store.settings.solana.enabled is False and store.settings.solana.order_sol == 0.1
     assert store.settings.risk.max_open_positions == 7
     saved = json.loads(path.read_text(encoding="utf-8"))
-    assert saved["schema_version"] == 7 and saved["solana"]["enabled"] is False
+    assert saved["schema_version"] == 8 and saved["solana"]["enabled"] is False
 
 
 def test_migration_17_adds_the_desk_tables(tmp_path):

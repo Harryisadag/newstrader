@@ -503,6 +503,59 @@ class SolanaSettings(_Model):
         return self
 
 
+PREDICTION_CATEGORIES = ["Economics", "Financials", "Politics", "Companies"]
+
+
+class PredictionSettings(_Model):
+    """Prediction markets (Kalshi Yes/No event contracts): PAPER ONLY, off by default (newstrader/predictions).
+    Orders go to your Alpaca paper account (never live) or to the built-in prediction paper desk."""
+
+    enabled: bool = False
+    # "auto" = your Alpaca paper account when the app's trades go to Alpaca, else the built-in prediction paper desk;
+    # "simulator" = always the built-in desk (pretend dollars, Kalshi's real quotes, no account needed)
+    desk: Literal["auto", "simulator"] = "auto"
+    categories: list[str] = Field(default_factory=lambda: list(PREDICTION_CATEGORIES))
+    refresh_minutes: int = Field(10, ge=2, le=120)
+    # The AI's probability signals (need Pro AI): "off" = none; "watch" = written down and scored, never traded;
+    # "review" = Approve places the paper order (through every risk check); "auto" = paper auto-trades within the hard
+    # limits - only once the scoreboard shows 30+ resolved signals with the AI's Brier score beating the market's
+    mode: Literal["off", "watch", "review", "auto"] = "watch"
+    min_edge_points: float = Field(8.0, ge=1, le=50)  # AI probability minus the price after fees, in points
+    min_ai_confidence: int = Field(50, ge=0, le=100)
+    max_ai_questions_per_hour: int = Field(30, ge=1, le=300)
+    # hard limits (never skipped, also when you approve by hand)
+    max_per_trade_usd: float = Field(25.0, gt=0, le=100_000)
+    max_total_exposure_usd: float = Field(200.0, gt=0, le=1_000_000)
+    max_open_positions: int = Field(10, ge=1, le=200)
+    no_trade_minutes_before_close: float = Field(10, ge=0, le=1440)
+    # review checks (approving by hand skips these)
+    min_price: float = Field(0.05, ge=0.01, le=0.5)
+    max_price: float = Field(0.95, ge=0.5, le=0.99)
+    min_volume_24h: float = Field(500, ge=0)
+    max_spread: float = Field(0.05, ge=0.01, le=0.98)
+    cooldown_minutes: int = Field(30, ge=0, le=10080)
+    sim_starting_cash: float = Field(1000.0, ge=10, le=1_000_000)  # used when the built-in desk is (re)started
+    polymarket_reference: bool = True  # show Polymarket's price for a similar question (read-only)
+
+    @field_validator("categories", mode="before")
+    @classmethod
+    def _categories(cls, v: Any) -> list[str]:
+        if isinstance(v, str):
+            v = v.split(",")
+        out: list[str] = []
+        for item in v or []:
+            name = re.sub(r"\s+", " ", str(item or "")).strip()[:40]
+            if name and name.lower() not in [o.lower() for o in out]:
+                out.append(name)
+        return out[:20]
+
+    @model_validator(mode="after")
+    def _band(self) -> PredictionSettings:
+        if self.min_price >= self.max_price:
+            raise ValueError("the lowest price must be below the highest price")
+        return self
+
+
 class UISettings(_Model):
     # Times in the app: "local" = this computer's time zone, "market" = New York (ET), "utc"
     time_zone: Literal["local", "market", "utc"] = "local"
@@ -511,7 +564,7 @@ class UISettings(_Model):
 
 
 class AppSettings(_Model):
-    schema_version: int = 7
+    schema_version: int = 8
     transcription: TranscriptionSettings = Field(default_factory=TranscriptionSettings)
     ai: AISettings = Field(default_factory=AISettings)
     ml: MLSettings = Field(default_factory=MLSettings)
@@ -522,6 +575,7 @@ class AppSettings(_Model):
     chart: ChartSettings = Field(default_factory=ChartSettings)
     crypto: CryptoSettings = Field(default_factory=CryptoSettings)
     solana: SolanaSettings = Field(default_factory=SolanaSettings)
+    predictions: PredictionSettings = Field(default_factory=PredictionSettings)
     ui: UISettings = Field(default_factory=UISettings)
     sources: list[SourceConfig] = Field(default_factory=lambda: [SourceConfig(**s) for s in default_sources()])
 
@@ -609,6 +663,14 @@ def _add_solana(raw: dict, settings: AppSettings) -> AppSettings:
     dump = settings.model_dump(mode="json")
     dump["solana"] = SolanaSettings().model_dump(mode="json")
     return AppSettings.model_validate({**dump, "schema_version": 7})
+
+
+def _add_predictions(raw: dict, settings: AppSettings) -> AppSettings:
+    """Configs saved before prediction markets (schema 7): add the predictions section, switched off, whatever an older
+    file says - prediction markets are only ever turned on in Settings -> Prediction markets."""
+    dump = settings.model_dump(mode="json")
+    dump["predictions"] = PredictionSettings().model_dump(mode="json")
+    return AppSettings.model_validate({**dump, "schema_version": 8})
 
 
 def _fix_preset_urls(settings: AppSettings) -> AppSettings | None:
@@ -789,6 +851,9 @@ class ConfigStore:
                 self.needs_save = True
             if version < 7:
                 settings = _add_solana(raw, settings)
+                self.needs_save = True
+            if version < 8:
+                settings = _add_predictions(raw, settings)
                 self.needs_save = True
             # Configs from before the local ML engine existed have no ai.engine: they now use the local engine.
             self.engine_was_defaulted = isinstance(raw.get("ai"), dict) and "engine" not in raw["ai"]

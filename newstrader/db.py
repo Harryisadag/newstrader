@@ -515,6 +515,195 @@ MIGRATIONS: list[str] = [
         updated_at TEXT
     );
     """,
+    # 18 - prediction markets (PAPER ONLY). pm_series / pm_events / pm_markets: the market index (Kalshi's open
+    # markets in the chosen categories, with the last quote seen). pm_orders: every prediction order (book "simulator"
+    # = the built-in desk, "alpaca" = a mirror of the Alpaca paper account's event-contract orders). pm_positions: the
+    # built-in desk's positions (Alpaca keeps its own). pm_settlements: resolved positions and what they paid.
+    # pm_signals: every Pro AI reading of a market after a news story (kind "signal" when its edge after fees was big
+    # enough, else "reading"), with the market's price at that moment and, once the market resolves, the Brier scores.
+    # pm_news_matches: which markets each news story may move. pm_watchlist, pm_state (the desk's cash, last checks).
+    """
+    CREATE TABLE pm_series (
+        ticker TEXT PRIMARY KEY,
+        title TEXT,
+        category TEXT,
+        tags TEXT,
+        frequency TEXT,
+        updated_at TEXT
+    );
+    CREATE TABLE pm_events (
+        event_ticker TEXT PRIMARY KEY,
+        series_ticker TEXT,
+        category TEXT,
+        title TEXT,
+        sub_title TEXT,
+        mutually_exclusive INTEGER,
+        is_open INTEGER DEFAULT 1,
+        updated_at TEXT
+    );
+    CREATE INDEX idx_pm_events_category ON pm_events(category, is_open);
+    CREATE TABLE pm_markets (
+        ticker TEXT PRIMARY KEY,
+        event_ticker TEXT,
+        series_ticker TEXT,
+        category TEXT,
+        title TEXT,
+        subtitle TEXT,
+        yes_sub_title TEXT,
+        no_sub_title TEXT,
+        event_title TEXT,
+        rules_primary TEXT,
+        rules_secondary TEXT,
+        status TEXT,
+        result TEXT,
+        settlement_value REAL,
+        yes_bid REAL,
+        yes_ask REAL,
+        no_bid REAL,
+        no_ask REAL,
+        last_price REAL,
+        previous_price REAL,
+        volume_24h REAL,
+        volume REAL,
+        open_interest REAL,
+        open_time TEXT,
+        close_time TEXT,
+        expected_expiration_time TEXT,
+        strike_type TEXT,
+        floor_strike REAL,
+        cap_strike REAL,
+        can_close_early INTEGER,
+        tags TEXT,
+        quote_at TEXT
+    );
+    CREATE INDEX idx_pm_markets_event ON pm_markets(event_ticker);
+    CREATE INDEX idx_pm_markets_status ON pm_markets(status, close_time);
+    CREATE TABLE pm_orders (
+        id INTEGER PRIMARY KEY,
+        book TEXT NOT NULL,
+        broker_order_id TEXT NOT NULL,
+        client_order_id TEXT,
+        ticker TEXT NOT NULL,
+        side TEXT NOT NULL,
+        outcome TEXT NOT NULL,
+        qty REAL,
+        limit_price REAL,
+        time_in_force TEXT,
+        expires_at TEXT,
+        status TEXT,
+        filled_qty REAL DEFAULT 0,
+        filled_avg_price REAL,
+        fees REAL DEFAULT 0,
+        reserved REAL DEFAULT 0,
+        realized_pnl REAL,
+        submitted_at TEXT,
+        filled_at TEXT,
+        updated_at TEXT,
+        signal_id INTEGER,
+        origin TEXT,
+        reason TEXT
+    );
+    CREATE UNIQUE INDEX idx_pm_orders_broker ON pm_orders(book, broker_order_id);
+    CREATE INDEX idx_pm_orders_status ON pm_orders(book, status);
+    CREATE INDEX idx_pm_orders_ticker ON pm_orders(ticker, submitted_at);
+    CREATE TABLE pm_positions (
+        id INTEGER PRIMARY KEY,
+        book TEXT NOT NULL,
+        ticker TEXT NOT NULL,
+        outcome TEXT NOT NULL,
+        qty REAL,
+        avg_price REAL,
+        cost REAL,
+        opened_at TEXT,
+        updated_at TEXT,
+        status TEXT NOT NULL,
+        closed_at TEXT,
+        realized_pnl REAL DEFAULT 0
+    );
+    CREATE INDEX idx_pm_positions_status ON pm_positions(book, status);
+    CREATE TABLE pm_settlements (
+        id INTEGER PRIMARY KEY,
+        book TEXT NOT NULL,
+        ticker TEXT NOT NULL,
+        outcome TEXT,
+        qty REAL,
+        payout_per_contract REAL,
+        payout REAL,
+        cost REAL,
+        pnl REAL,
+        result TEXT,
+        settled_at TEXT,
+        source TEXT,
+        ref TEXT NOT NULL,
+        note TEXT
+    );
+    CREATE UNIQUE INDEX idx_pm_settlements_ref ON pm_settlements(book, ref);
+    CREATE TABLE pm_signals (
+        id INTEGER PRIMARY KEY,
+        created_at TEXT NOT NULL,
+        kind TEXT NOT NULL,
+        news_id INTEGER,
+        news_title TEXT,
+        news_source TEXT,
+        ticker TEXT NOT NULL,
+        event_ticker TEXT,
+        category TEXT,
+        market_title TEXT,
+        ai_prob REAL,
+        ai_confidence INTEGER,
+        reasoning TEXT,
+        bull_case TEXT,
+        bear_case TEXT,
+        market_prob REAL,
+        yes_bid REAL,
+        yes_ask REAL,
+        no_bid REAL,
+        no_ask REAL,
+        side TEXT,
+        edge_points REAL,
+        action TEXT,
+        action_reason TEXT,
+        review_status TEXT,
+        order_id INTEGER,
+        model TEXT,
+        latency_ms INTEGER,
+        status TEXT NOT NULL,
+        result TEXT,
+        outcome_value REAL,
+        resolved_at TEXT,
+        brier_ai REAL,
+        brier_market REAL
+    );
+    CREATE INDEX idx_pm_signals_created ON pm_signals(created_at);
+    CREATE INDEX idx_pm_signals_status ON pm_signals(status, ticker);
+    CREATE TABLE pm_news_matches (
+        id INTEGER PRIMARY KEY,
+        created_at TEXT NOT NULL,
+        news_id INTEGER,
+        news_title TEXT,
+        news_source TEXT,
+        news_kind TEXT,
+        news_url TEXT,
+        ticker TEXT NOT NULL,
+        event_ticker TEXT,
+        market_title TEXT,
+        score REAL,
+        why TEXT,
+        yes_price REAL
+    );
+    CREATE INDEX idx_pm_matches_created ON pm_news_matches(created_at);
+    CREATE INDEX idx_pm_matches_ticker ON pm_news_matches(ticker, created_at);
+    CREATE INDEX idx_pm_matches_news ON pm_news_matches(news_id);
+    CREATE TABLE pm_watchlist (
+        ticker TEXT PRIMARY KEY,
+        added_at TEXT
+    );
+    CREATE TABLE pm_state (
+        key TEXT PRIMARY KEY,
+        value TEXT,
+        updated_at TEXT
+    );
+    """,
 ]
 
 
