@@ -90,6 +90,8 @@ document.addEventListener("alpine:init", () => {
       id: "alerts", label: "Alerts", fields: [
         F("alerts.desktop_enabled", "Desktop pop-ups (Windows / Mac)", "toggle"),
         F("alerts.discord_enabled", "Discord", "toggle", { help: "Needs a webhook URL in API Keys." }),
+        F("alerts.ntfy_enabled", "Phone alerts (ntfy)", "toggle", { help: "Sends the same alerts to your phone through the free ntfy app. Set it up below: create your topic, then subscribe to it in the app." }),
+        F("alerts.ntfy_server", "ntfy server", "text", { placeholder: "https://ntfy.sh", help: "Leave this as https://ntfy.sh. Only change it if you run your own ntfy server (https only)." }),
         F("alerts.on_trade_placed", "Trade placed", "toggle"),
         F("alerts.on_trade_filled", "Trade filled / closed", "toggle"),
         F("alerts.on_manual_review", "Manual review signals", "toggle"),
@@ -213,7 +215,8 @@ document.addEventListener("alpine:init", () => {
         const r = await NT.api.post("/alerts/test");
         const d = r.discord === true ? "Discord: sent ✓" : (r.discord ? "Discord: " + r.discord : "Discord: not set up");
         const w = r.desktop ? "Desktop pop-up: shown ✓" : "Desktop pop-up: not available on this system";
-        this.alertResult = `${w} · ${d}`;
+        const p = r.ntfy === true ? " · Phone: sent ✓" : (r.ntfy ? " · Phone: " + r.ntfy : "");
+        this.alertResult = `${w} · ${d}${p}`;
       } catch (e) { Alpine.store("nt").error(e, "Test alert failed"); }
       finally { this.alertTesting = false; }
     },
@@ -383,6 +386,44 @@ document.addEventListener("alpine:init", () => {
       if (!confirm("Reset ALL settings (except your news sources) to defaults?")) return;
       try { await NT.api.post("/settings/reset"); await this.load(); Alpine.store("nt").toast("success", "Defaults restored"); }
       catch (e) { Alpine.store("nt").error(e); }
+    },
+  }));
+
+  // ---- Phone alerts through ntfy (Settings -> Alerts) ----
+  Alpine.data("phoneAlerts", () => ({
+    info: null,
+    busy: false,
+    result: "",
+    copied: false,
+    async init() {
+      await this.load();
+      window.addEventListener("nt:settings_changed", () => this.load());
+    },
+    async load() {
+      try { this.info = await NT.api.get("/alerts/ntfy"); } catch (e) { /* the alerts service isn't running */ }
+    },
+    async create() {
+      if (this.info && this.info.has_topic && !confirm("Make a new topic? Your phone stops getting alerts until you subscribe to the new one in the ntfy app.")) return;
+      this.busy = true; this.result = "";
+      try {
+        this.info = await NT.api.post("/alerts/ntfy/topic");
+        Alpine.store("nt").toast("success", "Your topic is ready", "Now subscribe to it in the ntfy app (the steps below).");
+      } catch (e) { Alpine.store("nt").error(e, "The topic wasn't created"); }
+      finally { this.busy = false; }
+    },
+    async copy() {
+      try { await navigator.clipboard.writeText(this.info.topic); }
+      catch (e) { this.$refs.topic.select(); document.execCommand("copy"); }
+      this.copied = true;
+      setTimeout(() => { this.copied = false; }, 2000);
+    },
+    async test() {
+      this.busy = true; this.result = "";
+      try {
+        const r = await NT.api.post("/alerts/ntfy/test");
+        this.result = r.ok ? "Sent ✓ - it should pop up on your phone in a few seconds." : "Not sent: " + r.detail;
+      } catch (e) { Alpine.store("nt").error(e, "Test alert failed"); }
+      finally { this.busy = false; }
     },
   }));
 

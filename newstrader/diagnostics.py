@@ -11,6 +11,7 @@ import tempfile
 import httpx
 
 from . import __version__, paths
+from .alerts.ntfy import masked_topic
 from .context import AppContext
 from .tools import find_deno, find_ffmpeg, gpu_info, run_quiet
 
@@ -187,6 +188,31 @@ async def _check_discord(ctx: AppContext) -> dict:
                       "Copy the webhook URL again from Discord (Server Settings -> Integrations -> Webhooks).")
     except Exception as exc:
         return _check("Discord webhook check", "error", f"{type(exc).__name__}: {exc}")
+
+
+async def _check_ntfy(ctx: AppContext) -> list[dict]:
+    """Phone alerts (only while they're on): a topic is set up and the ntfy server answers. The topic itself is never
+    sent here - only the server's health page is asked."""
+    if not ctx.config.settings.alerts.ntfy_enabled:
+        return []
+    k = ctx.keys.keys
+    if not k.has_ntfy:
+        why = "the saved topic isn't valid" if k.ntfy_topic else "no topic yet"
+        return [_check("Phone alerts (ntfy)", "error", f"on, but {why}",
+                       "Settings -> Alerts -> Phone alerts -> Create my topic, then subscribe to it in the ntfy app.")]
+    server = ctx.config.settings.alerts.ntfy_server
+    try:
+        async with httpx.AsyncClient(timeout=10) as client:
+            r = await client.get(f"{server}/v1/health")
+        if r.status_code == 200 and r.json().get("healthy", True):
+            return [_check("Phone alerts (ntfy)", "ok", f"topic {masked_topic(k.ntfy_topic)} on {server} - the "
+                                                        "server answers (Send test alert checks your phone)")]
+        return [_check("Phone alerts (ntfy)", "warn", f"{server} answered HTTP {r.status_code}",
+                       "Check the ntfy server address in Settings -> Alerts (leave it as https://ntfy.sh unless you "
+                       "run your own).")]
+    except Exception as exc:
+        return [_check("Phone alerts (ntfy)", "error", f"can't reach {server}: {type(exc).__name__}",
+                       "Check your internet connection, and the ntfy server address in Settings -> Alerts.")]
 
 
 def _check_gpu(ctx: AppContext) -> dict:
@@ -441,10 +467,13 @@ async def run_diagnostics(ctx: AppContext) -> dict:
     checks: list[dict] = [_check("NewsTrader", "ok", f"version {__version__}, {ctx.state.mode.upper()} mode{where}"),
                           _check_python(), _check_data_dir()]
     checks += _check_keys(ctx)
-    net = await asyncio.gather(_check_alpaca(ctx), _check_anthropic(ctx), _check_discord(ctx),
+    net = await asyncio.gather(_check_alpaca(ctx), _check_anthropic(ctx), _check_discord(ctx), _check_ntfy(ctx),
                                return_exceptions=True)
     for item in net:
-        checks.append(item if isinstance(item, dict) else _check("Network check", "error", str(item)))
+        if isinstance(item, list):
+            checks += item
+        else:
+            checks.append(item if isinstance(item, dict) else _check("Network check", "error", str(item)))
     try:
         checks += await _with_timeout(_check_free_data(ctx), 60)
     except Exception as exc:

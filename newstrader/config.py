@@ -358,6 +358,10 @@ class RiskSettings(_Model):
 class AlertSettings(_Model):
     desktop_enabled: bool = True
     discord_enabled: bool = True
+    # Phone alerts through ntfy (off until you set it up): the topic is a secret, so it lives in the .env file
+    # (NTFY_TOPIC, keys.py); the server is ntfy.sh unless you run your own (https only).
+    ntfy_enabled: bool = False
+    ntfy_server: str = "https://ntfy.sh"
     on_trade_placed: bool = True
     on_trade_filled: bool = True
     on_manual_review: bool = True
@@ -367,6 +371,13 @@ class AlertSettings(_Model):
     on_kill_switch: bool = True
     on_market_spike: bool = True   # a watched stock suddenly jumps or drops
     on_market_move: bool = True    # the whole market (S&P 500, Nasdaq...) makes a big move
+
+    @field_validator("ntfy_server", mode="before")
+    @classmethod
+    def _ntfy_server(cls, v: Any) -> str:
+        from .alerts.ntfy import check_server
+
+        return check_server(v)
 
 
 class MarketSettings(_Model):

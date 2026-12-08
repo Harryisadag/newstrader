@@ -1699,6 +1699,43 @@
             </template>
           </div>
           <template x-if="section === 'alerts'">
+            <div class="phone-alerts" x-data="phoneAlerts">
+              <h3>Phone alerts (ntfy)</h3>
+              <p class="muted small">Get the same alerts on your phone with <b>ntfy</b>, a free app (no account needed).
+                NewsTrader sends each alert to your own private "topic" and the app shows it. Anyone who knows your topic
+                could read your alerts, so keep it private like a password.</p>
+              <template x-if="info">
+                <div>
+                  <div class="row gap wrap">
+                    <button class="btn" :class="info.has_topic ? 'ghost' : 'primary'" :disabled="busy" @click="create()"
+                            x-text="info.has_topic ? 'Make a new topic' : 'Create my topic'"></button>
+                    <button class="btn ghost" x-show="info.has_topic" :disabled="busy" @click="test()">Send test alert</button>
+                    <span class="small" x-show="result" x-text="result"></span>
+                  </div>
+                  <p class="warn-text small" x-show="info.topic_invalid">The topic saved in API keys isn't valid (only
+                    letters, numbers, - and _) - make a new one.</p>
+                  <p class="warn-text small" x-show="info.last_error" x-text="'Last phone alert not sent: ' + info.last_error"></p>
+                  <template x-if="info.has_topic">
+                    <div>
+                      <div class="row gap topic-row">
+                        <input type="text" readonly x-ref="topic" class="mono" :value="info.topic" @focus="$event.target.select()">
+                        <button class="btn ghost small" @click="copy()" x-text="copied ? 'Copied ✓' : 'Copy'"></button>
+                      </div>
+                      <ol class="small phone-steps">
+                        <li>Install the free <b>ntfy</b> app on your phone (App Store or Google Play).</li>
+                        <li>Open it and tap <b>+</b> (subscribe to a topic).</li>
+                        <li>Paste this topic and tap <b>Subscribe</b>.<span x-show="info.server !== info.default_server">
+                          Tick "Use another server" and enter <b x-text="info.server"></b>.</span></li>
+                      </ol>
+                      <p class="small" x-show="!info.enabled">Then turn on <b>Phone alerts (ntfy)</b> above and click
+                        <b>Save</b>.</p>
+                    </div>
+                  </template>
+                </div>
+              </template>
+            </div>
+          </template>
+          <template x-if="section === 'alerts'">
             <div class="alert-test">
               <div class="row gap">
                 <button class="btn primary" @click="testAlert()" :disabled="alertTesting" x-text="alertTesting ? 'Sending...' : 'Send a test alert'"></button>
@@ -1706,7 +1743,8 @@
               </div>
               <p class="note">Desktop pop-ups appear in the Windows notification area or the Mac Notification Center. If
                 you don't see them, check that "Do not disturb" / Focus is off. On a Mac they come from "Script Editor" -
-                allow it in System Settings → Notifications. Discord alerts need a webhook URL in API keys.</p>
+                allow it in System Settings → Notifications. Discord alerts need a webhook URL in API keys. Phone alerts are
+                set up just above.</p>
             </div>
           </template>
           <template x-if="section === 'market'">

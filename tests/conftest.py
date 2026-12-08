@@ -19,7 +19,7 @@ def isolated_paths(tmp_path, monkeypatch):
     monkeypatch.setenv("NEWSTRADER_DATA_DIR", str(data))
     monkeypatch.setenv("NEWSTRADER_ENV_FILE", str(tmp_path / ".env"))
     for name in ("ALPACA_PAPER_API_KEY", "ALPACA_PAPER_SECRET_KEY", "ALPACA_LIVE_API_KEY",
-                 "ALPACA_LIVE_SECRET_KEY", "ANTHROPIC_API_KEY", "DISCORD_WEBHOOK_URL", "X_BEARER_TOKEN"):
+                 "ALPACA_LIVE_SECRET_KEY", "ANTHROPIC_API_KEY", "DISCORD_WEBHOOK_URL", "X_BEARER_TOKEN", "NTFY_TOPIC"):
         monkeypatch.delenv(name, raising=False)
 
     def no_download(*_a, **_k):
