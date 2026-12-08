@@ -34,3 +34,6 @@ requirements-dev-ci.txt
 
 # Temporary agent worktrees
 .claude/worktrees/
+
+# Browser-check plugin output (screenshots, page dumps) - never commit
+.playwright-mcp/

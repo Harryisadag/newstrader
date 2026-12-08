@@ -152,9 +152,11 @@ Keep these private. You paste them into the app (Settings → API keys), which s
 3. On the right side of the home page find **API Keys** → **Generate New Keys**.
 4. Copy the **Key** and the **Secret**. The secret is shown only once.
 
-**Discord webhook (optional, for phone alerts)**
+**Discord webhook (optional, for alerts in Discord)**
 1. In Discord, open your server → **Server Settings** → **Integrations** → **Webhooks** → **New Webhook**.
 2. Pick the channel for alerts, then **Copy Webhook URL**.
+
+**Phone alerts (optional, free, no account):** no key to get - see [Phone alerts (ntfy)](#phone-alerts-ntfy).
 
 **Anthropic / Claude (optional — only if you switch the AI engine to Claude)**
 1. Go to **https://platform.claude.com** and sign in.
@@ -807,7 +809,8 @@ The free Alpaca data plan (IEX) sees part of the market's trading, so volume num
 
 **Display:** times in the app can follow this computer's time zone, New York (market) time, or UTC. **Check for updates** (on) looks at GitHub once a day and shows a banner when a newer NewsTrader is out. In the downloaded app (v0.4 and newer) the banner has an **Update now** button; nothing is installed until you click it.
 
-**Alerts:** desktop pop-ups (Windows or Mac) and Discord, each on/off. You can also turn each alert type on/off (the
+**Alerts:** desktop pop-ups (Windows or Mac), Discord and phone alerts (ntfy, off until you set it up), each on/off.
+You can also turn each alert type on/off (the
 Solana paper desk uses the same switches for its paper buys, paper sales, daily paper loss limit and "can't sell"):
 - trade placed
 - trade filled/closed
@@ -820,6 +823,27 @@ Solana paper desk uses the same switches for its paper buys, paper sales, daily 
 - big move in the whole market
 
 Use **Send a test alert** to check they work.
+
+### Phone alerts (ntfy)
+
+[ntfy](https://ntfy.sh) is a free app that shows notifications sent to a "topic" (like a private channel). No
+account or sign-up is needed. NewsTrader can send every alert there too, with the same on/off switches as the other
+alerts. Errors, the kill switch and the daily loss limit arrive as **high priority**.
+
+1. **Settings → Alerts → Phone alerts (ntfy) → Create my topic.** NewsTrader makes a long random topic, like
+   `newstrader-` followed by 24 random letters and numbers.
+2. On your phone, install the free **ntfy** app (App Store or Google Play), tap **+** and paste the topic (the
+   **Copy** button copies it). Tap **Subscribe**.
+3. Back in NewsTrader, turn on **Phone alerts (ntfy)**, click **Save**, then **Send test alert**.
+
+**Keep your topic private, like a password.** Anyone who knows it can read your alerts. That's why it's saved in your
+`.env` file with your other keys (as `NTFY_TOPIC`), never in `config.json`, and the log only ever shows its last 4
+characters. If you think someone knows it, click **Make a new topic** and subscribe to the new one.
+
+If you run your own ntfy server, put its `https://` address in **ntfy server** (otherwise leave it as
+`https://ntfy.sh`). Alerts are sent one at a time, a second apart, and if the server says "too many" NewsTrader waits
+as long as it asks. A phone alert that can't be sent shows up as a warning in Logs; it never stops trading.
+**Logs → Run diagnostics** checks the server when phone alerts are on.
 
 ---
 
@@ -1081,7 +1105,7 @@ newstrader/
                       crypto exit manager (safety stops at Alpaca, take-profits while the app runs)
   solana/             the Solana memecoin desk, PAPER ONLY: read-only data sources and their rate limits, parsers,
                       the 7 gates, the entry trigger, the checklist, the paper wallet and exits, the reject audit
-  alerts/             desktop pop-ups (Windows / Mac), Discord, alert manager
+  alerts/             desktop pop-ups (Windows / Mac), Discord, phone alerts (ntfy), alert manager
   performance/        price checkpoints, win-rate stats, speed timer, the "Why did it trade?" card
   backtest/           historical replay + bracket simulator
   web/                the dashboard (HTML/CSS/Alpine.js/Chart.js, no build step)

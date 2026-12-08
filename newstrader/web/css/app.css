@@ -347,6 +347,10 @@ textarea { width: 100%; resize: vertical; font: inherit; }
 .tx-line .chip { margin-left: 4px; }
 mark.kw { background: rgba(245,165,36,.22); color: inherit; border-radius: 3px; padding: 0 2px; }
 .alert-test { margin-top: 18px; border-top: 1px solid var(--border); padding-top: 14px; }
+.phone-alerts { margin-top: 18px; border-top: 1px solid var(--border); padding-top: 4px; }
+.phone-alerts .topic-row { margin-top: 10px; max-width: 520px; }
+.phone-alerts .topic-row input { flex: 1; font-size: 13px; }
+.phone-steps { margin: 10px 0 0; padding-left: 20px; line-height: 1.7; }
 
 /* ---------- performance ---------- */
 .perf-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }

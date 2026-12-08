@@ -20,6 +20,7 @@ KEY_FIELDS: dict[str, str] = {
     "ALPACA_LIVE_SECRET_KEY": "Alpaca LIVE secret key (real money - leave empty)",
     "ANTHROPIC_API_KEY": "Anthropic (Claude) API key (optional - only for the Claude engine)",
     "DISCORD_WEBHOOK_URL": "Discord webhook URL (optional)",
+    "NTFY_TOPIC": "Phone alerts (ntfy) topic (optional - keep it private like a password)",
     "X_BEARER_TOKEN": "X (Twitter) API bearer token (optional, paid)",
 }
 
@@ -41,6 +42,7 @@ class Keys:
     anthropic: str = ""
     discord_webhook: str = ""
     x_bearer: str = ""
+    ntfy_topic: str = ""
 
     @property
     def has_alpaca_paper(self) -> bool:
@@ -57,6 +59,12 @@ class Keys:
     @property
     def has_discord(self) -> bool:
         return self.discord_webhook.startswith("https://")
+
+    @property
+    def has_ntfy(self) -> bool:
+        from .alerts.ntfy import valid_topic
+
+        return valid_topic(self.ntfy_topic)
 
 
 class KeyStore:
@@ -92,6 +100,7 @@ class KeyStore:
             anthropic=raw["ANTHROPIC_API_KEY"],
             discord_webhook=raw["DISCORD_WEBHOOK_URL"],
             x_bearer=raw["X_BEARER_TOKEN"],
+            ntfy_topic=raw["NTFY_TOPIC"],
         )
 
     def masked(self) -> list[dict]:

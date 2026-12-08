@@ -1,4 +1,5 @@
-"""Sends alerts to the in-app toast area, Windows desktop pop-ups and Discord, following Settings -> Alerts.
+"""Sends alerts to the in-app toast area, desktop pop-ups (Windows / Mac), Discord and phones (ntfy), following
+Settings -> Alerts.
 
 Alert kinds: trade_placed, trade_filled, manual_review, error, daily_loss_limit, spend_cap, kill_switch,
 market_spike (a watched stock suddenly jumps/drops), market_move (a big market-wide move).
@@ -19,6 +20,7 @@ from ..context import AppContext
 from ..db import iso
 from .desktop import desktop_supported, show_desktop
 from .discord import build_payload, send_discord
+from .ntfy import Alert, NtfyQueue, masked_topic
 
 log = logging.getLogger(__name__)
 
@@ -74,19 +76,35 @@ class AlertManager:
         self._recent: dict[str, float] = {}
         self.history: deque[dict] = deque(maxlen=200)
         self._handler: _ErrorLogForwarder | None = None
+        self.ntfy = NtfyQueue(client=lambda: self._client, target=self._ntfy_target)
 
     async def start(self) -> None:
         if self._client is None:
             self._client = httpx.AsyncClient()
         self._handler = _ErrorLogForwarder(self)
         logging.getLogger().addHandler(self._handler)
+        self.ntfy.start()
         self._update_status()
+        seen = {"ntfy": self.ctx.config.settings.alerts.ntfy_enabled}
+
+        def on_settings(settings) -> None:  # called from whichever thread saved the settings
+            if settings.alerts.ntfy_enabled != seen["ntfy"]:
+                seen["ntfy"] = settings.alerts.ntfy_enabled
+                self._update_status()
+
+        self.ctx.config.on_change(on_settings)
 
     async def stop(self) -> None:
         if self._handler is not None:
             logging.getLogger().removeHandler(self._handler)
+        await self.ntfy.stop()
         if self._own_client and self._client is not None:
             await self._client.aclose()
+
+    def _ntfy_target(self) -> tuple[str, str] | None:
+        """(server, topic) for phone alerts, or None when no topic is set up."""
+        k = self.ctx.keys.keys
+        return (self.ctx.config.settings.alerts.ntfy_server, k.ntfy_topic) if k.has_ntfy else None
 
     async def on_keys_changed(self) -> None:
         self._update_status()
@@ -95,7 +113,15 @@ class AlertManager:
         k = self.ctx.keys.keys
         detail = ["desktop pop-ups ready" if desktop_supported() else "desktop pop-ups: Windows/Mac only",
                   "Discord ready" if k.has_discord else "Discord: no webhook URL"]
-        self.ctx.state.set_status("alerts", "ok" if k.has_discord or desktop_supported() else "warn", " · ".join(detail))
+        level = "ok" if k.has_discord or desktop_supported() else "warn"
+        if self.ctx.config.settings.alerts.ntfy_enabled:
+            if k.has_ntfy:
+                detail.append(f"phone alerts ready (topic {masked_topic(k.ntfy_topic)})")
+                level = "ok"
+            else:
+                detail.append("phone alerts: no topic yet (Settings -> Alerts -> Create my topic)")
+                level = "warn"
+        self.ctx.state.set_status("alerts", level, " · ".join(detail))
 
     def _enabled(self, kind: str) -> bool:
         a = self.ctx.config.settings.alerts
@@ -104,8 +130,9 @@ class AlertManager:
 
     async def send(self, kind: str, title: str, message: str = "", level: str = "info", force: bool = False,
                    fields: dict | None = None) -> dict:
-        """Returns what was delivered: {"toast": bool, "desktop": bool, "discord": bool|str}."""
-        result = {"toast": True, "desktop": False, "discord": False, "skipped": None}
+        """Returns what was delivered: {"toast": bool, "desktop": bool, "discord": bool|str, "ntfy": bool|str}.
+        Phone alerts are queued ("queued"), except with `force` (the test alert), which sends them straight away."""
+        result = {"toast": True, "desktop": False, "discord": False, "ntfy": False, "skipped": None}
         self.ctx.bus.publish("toast", {"kind": TOAST_KIND.get(level, "info"), "title": title, "message": message})
         self.history.appendleft({"ts": iso(), "kind": kind, "title": title, "message": message, "level": level})
 
@@ -131,16 +158,23 @@ class AlertManager:
         if (settings.discord_enabled or force) and k.has_discord and self._client is not None:
             payload = build_payload(title, message, level, self.ctx.state.mode, fields)
             tasks.append(("discord", send_discord(self._client, k.discord_webhook, payload)))
+        if (settings.ntfy_enabled or force) and k.has_ntfy:
+            phone = Alert(title, message, level, kind, self.ctx.state.mode)
+            if force:
+                tasks.append(("ntfy", self.ntfy.send_now(phone)))
+            else:
+                result["ntfy"] = "queued" if self.ntfy.put(phone) else "dropped - too many waiting"
         if tasks:
             outs = await asyncio.gather(*(t for _, t in tasks), return_exceptions=True)
             for (name, _), out in zip(tasks, outs, strict=True):
                 if isinstance(out, Exception):
                     result[name] = f"failed: {out}"
-                elif name == "discord":
+                elif name in ("discord", "ntfy"):
                     ok, why = out
-                    result["discord"] = True if ok else why
+                    result[name] = True if ok else why
                     if not ok:
-                        self.ctx.state.set_status("alerts", "warn", f"Discord: {why}")
+                        label = "Discord" if name == "discord" else "Phone alerts"
+                        self.ctx.state.set_status("alerts", "warn", f"{label}: {why}")
                 else:
                     result[name] = bool(out)
         return result
@@ -149,6 +183,17 @@ class AlertManager:
         res = await self.send("test", "Test alert from NewsTrader",
                               "If you can read this, alerts are working.", "success", force=True)
         with contextlib.suppress(Exception):
-            if res.get("discord") is True:
-                self.ctx.state.set_status("alerts", "ok", "Discord test sent")
+            if res.get("discord") is True or res.get("ntfy") is True:
+                self._update_status()
         return res
+
+    async def test_phone(self) -> tuple[bool, str]:
+        """A test alert to the phone only (Settings -> Alerts -> Phone alerts), sent straight away."""
+        ok, why = await self.ntfy.send_now(Alert("Test alert from NewsTrader",
+                                                 "If you can read this on your phone, phone alerts are working.",
+                                                 "success", "test", self.ctx.state.mode))
+        if ok:
+            self._update_status()
+        else:
+            self.ctx.state.set_status("alerts", "warn", f"Phone alerts: {why}")
+        return ok, why
