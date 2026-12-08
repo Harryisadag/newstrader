@@ -26,7 +26,7 @@ START = [
     "https://docs.alpaca.markets/docs/prediction-markets-trading",
 ]
 WORDS = re.compile(r"predict|event[-_ ]?contract|kalshi", re.I)
-MAX_PAGES = 18
+MAX_PAGES = 30
 
 
 def text_of(html: str) -> str:
@@ -69,7 +69,20 @@ def sitemap_urls(c: httpx.Client) -> list[str]:
 def main() -> int:
     out: list[str] = ["## Alpaca prediction markets - docs and API", ""]
     with httpx.Client(headers={"User-Agent": UA}, timeout=25, follow_redirects=True) as c:
-        queue = list(dict.fromkeys(START + sitemap_urls(c)))
+        # the docs publish an index for AI tools (llms.txt); every page also has a .md version
+        index_pages = []
+        for idx in ("https://docs.alpaca.markets/us/llms.txt", "https://docs.alpaca.markets/llms.txt"):
+            try:
+                body = c.get(idx).text
+            except Exception as exc:
+                out += [f"### {idx}", "", f"error: {exc}", ""]
+                continue
+            hits = [ln for ln in body.splitlines() if re.search(r"event|predict|contract|kalshi", ln, re.I)]
+            out += [f"### {idx}", "", f"{len(body.splitlines())} lines; matching:", "```", *hits[:80], "```", ""]
+            for ln in hits:
+                for u in re.findall(r"\((https://docs\.alpaca\.markets/[^)\s]+)\)", ln):
+                    index_pages.append(u if u.endswith(".md") else u + ".md")
+        queue = list(dict.fromkeys(index_pages[:22] + START + sitemap_urls(c)))
         out += ["### pages found", "", *[f"- {u}" for u in queue], ""]
         seen: set[str] = set()
         while queue and len(seen) < MAX_PAGES:
@@ -90,6 +103,9 @@ def main() -> int:
             specs = re.findall(r'https://[^"\']+openapi[^"\']*\.json', html)
             if specs:
                 out.append("openapi links: " + ", ".join(dict.fromkeys(specs)))
+            if url.endswith(".md"):
+                out += ["```", html[:14000], "```", ""]
+                continue
             body = text_of(html)
             start = max(0, body.lower().find("predict") - 400)
             out += ["```", body[start:start + 12000], "```", ""]
