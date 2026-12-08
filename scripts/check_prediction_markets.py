@@ -135,8 +135,43 @@ def main() -> int:
                 out.append(f"| {url} | {r.status_code} | {body} |")
             except Exception as exc:
                 out.append(f"| {url} | error | {exc} |")
+        out += public_market_data(c)
     print("\n".join(out))
     return 0
+
+
+def public_market_data(c: httpx.Client) -> list[str]:
+    """Kalshi's own public market data (no account needed; Alpaca's paper fills use Kalshi's live quotes) and
+    Polymarket's public market list, for comparison."""
+    k = "https://api.elections.kalshi.com/trade-api/v2"
+    probes = [
+        ("kalshi_series_fed", f"{k}/series/KXFED", {}),
+        ("kalshi_events_fed", f"{k}/events", {"series_ticker": "KXFED", "status": "open", "with_nested_markets": "true",
+                                              "limit": 3}),
+        ("kalshi_markets_open", f"{k}/markets", {"status": "open", "limit": 5}),
+        ("kalshi_market_fed", f"{k}/markets/KXFED-26DEC-T4.00", {}),
+        ("kalshi_orderbook_fed", f"{k}/markets/KXFED-26DEC-T4.00/orderbook", {"depth": 5}),
+        ("kalshi_series_list", f"{k}/series", {"category": "Economics"}),
+        ("kalshi_events_cpi", f"{k}/events", {"series_ticker": "KXCPI", "status": "open", "limit": 3}),
+        ("kalshi_trades", f"{k}/markets/trades", {"ticker": "KXFED-26DEC-T4.00", "limit": 5}),
+        ("kalshi_exchange_status", f"{k}/exchange/status", {}),
+        ("kalshi_market_settled", f"{k}/markets", {"status": "settled", "limit": 3}),
+        ("polymarket_gamma_markets", "https://gamma-api.polymarket.com/markets",
+         {"active": "true", "closed": "false", "limit": 3, "order": "volume24hr", "ascending": "false"}),
+        ("polymarket_gamma_events", "https://gamma-api.polymarket.com/events",
+         {"active": "true", "closed": "false", "limit": 2, "tag_slug": "fed"}),
+    ]
+    out = ["## Public prediction-market data", "", "| Check | HTTP | Size |", "|---|---|---|"]
+    details: list[str] = []
+    for name, url, params in probes:
+        try:
+            r = c.get(url, params=params)
+            status, body = r.status_code, r.text
+        except Exception as exc:
+            status, body = f"error: {type(exc).__name__}", str(exc)
+        out.append(f"| {name} | {status} | {len(body):,} |")
+        details += [f"### {name}", "", f"`{url}` {params}", "", "```", body[:5000], "```", ""]
+    return out + [""] + details
 
 
 if __name__ == "__main__":
