@@ -182,6 +182,17 @@ def _market_date(value: datetime) -> date:
     return value.astimezone(MARKET_TZ).date()
 
 
+def is_event_contract(row: Any) -> bool:
+    """A prediction-market (Kalshi event contract) order or position: the prediction desk owns those, and alpaca-py
+    can't read them."""
+    return isinstance(row, dict) and (row.get("asset_class") == "event_contract"
+                                      or str(row.get("event_outcome") or "").lower() in ("yes", "no"))
+
+
+def without_event_contracts(rows: Any) -> list[dict]:
+    return [r for r in rows or [] if isinstance(r, dict) and not is_event_contract(r)]
+
+
 def blocked_reason(a) -> str:
     """Which of Alpaca's three block flags is set, in words, with what to do about it ("" if none)."""
     if a.trade_suspended_by_user:
@@ -266,16 +277,22 @@ class Broker:
         return [{"date": d.date.isoformat(), "open": stamp(d.open), "close": stamp(d.close)} for d in days]
 
     def positions(self) -> list[dict]:
-        return [position_to_dict(p) for p in self.trading.get_all_positions()]
+        from alpaca.trading.models import Position
+
+        return [position_to_dict(Position(**p)) for p in without_event_contracts(self.trading.get("/positions"))]
 
     def orders(self, status: str = "open", limit: int = 100, after: datetime | None = None,
                symbols: list[str] | None = None) -> list[dict]:
         from alpaca.trading.enums import QueryOrderStatus
+        from alpaca.trading.models import Order
         from alpaca.trading.requests import GetOrdersRequest
 
         req = GetOrdersRequest(status=QueryOrderStatus(status), limit=limit, after=after, nested=True,
                                symbols=symbols)
-        return [order_to_dict(o) for o in self.trading.get_orders(req)]
+        params = req.to_request_fields()
+        if isinstance(params.get("symbols"), list):
+            params["symbols"] = ",".join(params["symbols"])
+        return [order_to_dict(Order(**o)) for o in without_event_contracts(self.trading.get("/orders", params))]
 
     def asset(self, symbol: str) -> dict | None:
         if crypto.is_crypto(symbol):
@@ -632,7 +649,8 @@ class Broker:
         return len(res or [])
 
     def close_all_positions(self) -> int:
-        res = self.trading.close_all_positions(cancel_orders=True)
+        """Every position, prediction-market contracts included (read raw: alpaca-py can't read those)."""
+        res = self.trading.delete("/positions", {"cancel_orders": True})
         return len(res or [])
 
     def recent_orders(self, days: int = 7) -> list[dict]:

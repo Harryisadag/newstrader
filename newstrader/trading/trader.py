@@ -317,13 +317,20 @@ class Trader:
             from alpaca.trading.stream import TradingStream
 
             creds = self.broker.creds
-            self._stream = TradingStream(creds.api_key, creds.secret_key, paper=creds.paper)
+            # raw messages: alpaca-py can't read prediction-market (event contract) orders, which the prediction
+            # desk follows itself
+            self._stream = TradingStream(creds.api_key, creds.secret_key, paper=creds.paper, raw_data=True)
 
-            async def on_update(data):
+            async def on_update(msg):
                 try:
-                    from .broker import order_to_dict
+                    from alpaca.trading.models import TradeUpdate
 
-                    await self._upsert_order(order_to_dict(data.order))
+                    from .broker import is_event_contract, order_to_dict
+
+                    data = msg.get("data") if isinstance(msg, dict) else None
+                    if not isinstance(data, dict) or is_event_contract(data.get("order")):
+                        return
+                    await self._upsert_order(order_to_dict(TradeUpdate(**data).order))
                     self.ctx.bus.publish("orders_changed", {})
                 except Exception:
                     log.debug("trade update handling failed", exc_info=True)
