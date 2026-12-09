@@ -9,6 +9,7 @@ from . import (
     market,
     ml,
     performance,
+    predictions,
     pro_ai,
     settings,
     shared,
@@ -41,5 +42,6 @@ ALL_ROUTERS = [
     pro_ai.router,
     shared.router,
     solana.router,
+    predictions.router,
     updates.router,
 ]

@@ -312,6 +312,8 @@ class Pipeline:
             self._note_corroboration(dup_of, item)
 
         self.ctx.bus.publish("news", self._news_event(item, pre, status, reason))
+        if status not in ("duplicate", "stale"):
+            self._offer_to_predictions(item)
         if status == "filtered" and self.tickers.loaded and not (
                 item.kind == "text" and item.published_at and now - item.published_at > MAX_ITEM_AGE):
             self._offer_to_pro(item, pre, None, None, [])  # e.g. not in English, or no company named
@@ -323,6 +325,16 @@ class Pipeline:
                 log.warning("Analysis queue full - dropped %s", item.title[:80])
                 return {"status": "dropped"}
         return {"status": status, "reason": reason, "prefilter": pre.as_dict(), "duplicate_of": dup_of}
+
+    def _offer_to_predictions(self, item: NewsItem) -> None:
+        """Prediction markets (paper): which open markets this story may move (matched in their own task)."""
+        markets = self.ctx.service("predictions")
+        if markets is None:
+            return
+        try:
+            markets.offer_news(item)
+        except Exception:
+            log.debug("prediction-market matching failed", exc_info=True)
 
     def _news_event(self, item: NewsItem, pre: PrefilterResult, status: str, reason: str) -> dict:
         return {"id": item.db_id, "source_id": item.source_id, "source_name": item.source_name,

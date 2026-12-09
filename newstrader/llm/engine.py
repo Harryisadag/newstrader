@@ -172,6 +172,17 @@ class ProAIEngine:
             out.ok, out.status, out.error = False, "error", "Pro AI gave an empty answer."
         return out
 
+    async def ask_json(self, system: str, user: str, schema: dict, name: str = "answer", max_tokens: int = 600,
+                       timeout_s: float | None = None) -> ChatResult:
+        """Any other question with a JSON-schema answer (prediction markets), through the same slots. Raises
+        ChatError when Pro AI isn't running or can't answer."""
+        problem = self._not_ready()
+        if problem:
+            raise ChatError(problem, kind="loading" if getattr(self.server, "state", "") == "starting" else "error")
+        async with self._semaphore():
+            return await self._chat(self.server.url, self.server.api_key, system, user, schema, max_tokens=max_tokens,
+                                    timeout_s=timeout_s or self.timeout_s, name=name)
+
     def _maybe_restart(self) -> None:
         """The server seems to have died: restart it once (the server's own policy) and wait for it in the
         background, so the next stories work again."""

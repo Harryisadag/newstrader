@@ -62,6 +62,9 @@ async def status_summary(ctx: AppContext, light: bool = False) -> dict:
     desk = ctx.service("solana")
     if desk is not None:
         out["solana"] = desk.summary()
+    predictions = ctx.service("predictions")
+    if predictions is not None:
+        out["predictions"] = predictions.summary()
     if not light:
         out["data_dir"] = str(paths.data_dir())
         out["env_file"] = str(paths.env_file())
